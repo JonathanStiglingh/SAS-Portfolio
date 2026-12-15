@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_tsa_claims_cleaning",
+  "source_file": "Case Study 1.sas",
+  "source_blob_sha": "21ca75b4e72bab46ee0e80d7f3c3ac3a7db65b80",
+  "source_commit": "ebcebd4841ff7763d60f799cbc080542926426b5",
+  "notes": "TSA claims cleaning and per-state frequency report; 16 sample CSV rows written to a temp file in autoexec; libname/outpath redirected; the two steps referencing the dropped IYear variable omitted."
+}

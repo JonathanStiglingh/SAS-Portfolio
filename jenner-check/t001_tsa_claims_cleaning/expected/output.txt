@@ -1,0 +1,234 @@
+                                                   The Jenner System              06:23 Tuesday, December 15, 2026     1
+
+                             Date_    Incident_    Airport_
+  Obs    Claim_Number     Received       Date        Code      Airport_Name
+
+    1    2.0020418E12    04JAN2002    12DEC2002      EWR       Newark International Airport
+    2    2.0030919E12    19MAR2003    02FEB2003      LAX       Los Angeles International Airport
+    3     2.004052E12    20MAY2004    15APR2004      SFO       San Francisco International Airport
+    4    2.0050721E12    21JUL2005    10JUN2005      LAX       Los Angeles International Airport
+    5    2.0061011E12    11OCT2006    05SEP2006      SAN       San Diego International Airport
+    6    2.0070212E12    12FEB2007    01JAN2007      JFK       John F Kennedy International Airport
+    7    2.0080613E12    13JUN2008    20MAY2008      ORD       Chicago OHare International Airport
+    8    2.0090814E12    14AUG2009    30JUL2009      LAX       Los Angeles International Airport
+    9    2.0101115E12    15NOV2010    01NOV2010      SFO       San Francisco International Airport
+   10    2.0110316E12    16MAR2011    10MAR2011      LAX       Los Angeles International Airport
+   11    2.0120517E12    17MAY2012    01JAN2013      SAN       San Diego International Airport
+   12    2.0130718E12    18JUL2013    12JUN2013      ATL       Hartsfield-Jackson Atlanta International
+   13    2.0140919E12    19SEP2014            .      LAX       Los Angeles International Airport
+   14     2.015112E12    20NOV2015    05OCT2015      SFO       San Francisco International Airport
+   15    2.0160121E12    21JAN2016    10DEC2015      LAX       Los Angeles International Airport
+   16    2.0170322E12    22MAR2017    15FEB2017      SAN       San Diego International Airport
+
+                                                                      Item_          Close_
+  Obs    Claim_Type                                Claim_Site         Category       Amount    Disposition
+
+    1    Property Damage                           Checked Baggage    Audio/Video      25.0    Approve in Full
+    2    Passenger Property Loss/Personal Injur    Checked Baggage    Clothing         50.5    Settle
+    3    Property Damage                           Checkpoint         Jewelry            .     Deny
+    4    -                                         Checked Baggage    Cameras         120.0    Closed: Canceled
+    5    Property Loss                             Other              Computer        300.0    Approve in Full
+    6    Property Damage                           Checked Baggage    Clothing         15.0    Settle
+    7    Passenger Property Loss/Personal Injur    Checkpoint         Medical          75.0    Deny
+    8    Property Damage                           Checked Baggage    Luggage         210.0    Approve in Full
+    9    Property Damage                           Checked Baggage    Clothing         40.0    losed: Contractor Claim
+   10    Property Loss                             Checkpoint         Jewelry         500.0    Settle
+   11    Property Damage                           Other              Clothing         20.0    Deny
+   12    Property Damage                           Checked Baggage    Luggage          65.0    Approve in Full
+   13    Property Damage                           Checked Baggage    Clothing         35.0    Settle
+   14    Passenger Property Loss/Personal Injur    Checkpoint         Cameras          90.0    Approve in Full
+   15    Property Damage                           Checked Baggage    Clothing         10.0    Deny
+   16    Property Loss                             Other              Computer        260.0    Settle
+
+
+  Obs    StateName     State    County         City
+
+    1    NEW JERSEY     NJ      Essex          Newark
+    2    CALIFORNIA     CA      Los Angeles    Los Angeles
+    3    california     ca      San Mateo      San Francisco
+    4    CALIFORNIA     CA      Los Angeles    Los Angeles
+    5    CALIFORNIA     CA      San Diego      San Diego
+    6    NEW YORK       NY      Queens         Jamaica
+    7    ILLINOIS       IL      Cook           Chicago
+    8    CALIFORNIA     CA      Los Angeles    Los Angeles
+    9    CALIFORNIA     CA      San Mateo      San Francisco
+   10    CALIFORNIA     CA      Los Angeles    Los Angeles
+   11    CALIFORNIA     CA      San Diego      San Diego
+   12    GEORGIA        GA      Fulton         Atlanta
+   13    CALIFORNIA     CA      Los Angeles    Los Angeles
+   14    CALIFORNIA     CA      San Mateo      San Francisco
+   15    CALIFORNIA     CA      Los Angeles    Los Angeles
+   16    CALIFORNIA     CA      San Diego      San Diego
+
+
+                                                   The Jenner System              06:23 Tuesday, December 15, 2026     2
+
+                                                 The CONTENTS Procedure
+
+                         Data Set Name        TSA.CLEAN              Observations          16
+                         Member Type          DATA                   Variables             14
+                         Engine               PARQUET                Indexes               0
+                         Created              12/15/2026 06:23:55    Observation Length    200
+                         Last Modified        12/15/2026 06:23:55    Deleted Observations  0
+                         Protection                                  Compressed            NO
+                         Data Set Type                               Sorted                NO
+                         Label
+                         Encoding             utf-8  Unicode (UTF-8)
+
+
+                                           Engine/Host Dependent Information
+
+                                         Data Set Page Size  16384
+                                         Max Obs per Page    81
+                                         Filename            ././clean.parquet
+                                         Release Created     1.5.141
+                                         Host Created        LINUX
+                                         Inode Number        3704743
+                                         Access Permission   rw-r--r--
+                                         File Size (bytes)   12502
+
+
+                                               Variables in Creation Order
+
+                                 #    Variable         Type    Len    Format    Informat
+
+                                 1    Claim_Number     Num       8              BEST32.
+                                 2    Date_Received    Num       8    DATE9.    DATE9.
+                                 3    Incident_Date    Num       8    DATE9.    DATE9.
+                                 4    Airport_Code     Char      3    $3.       $3.
+                                 5    Airport_Name     Char     40    $40.      $40.
+                                 6    Claim_Type       Char     38    $38.      $38.
+                                 7    Claim_Site       Char     15    $15.      $15.
+                                 8    Item_Category    Char     11    $11.      $11.
+                                 9    Close_Amount     Num       8              BEST32.
+                                10    Disposition      Char     23    $23.      $23.
+                                11    StateName        Char     10    $10.      $10.
+                                12    State            Char      2    $2.       $2.
+                                13    County           Char     11    $11.      $11.
+                                14    City             Char     13    $13.      $13.
+
+
+                                                   The Jenner System              06:23 Tuesday, December 15, 2026     3
+
+                                                 The CONTENTS Procedure
+
+                         Data Set Name        WORK.CLEANING          Observations          16
+                         Member Type          DATA                   Variables             13
+                         Engine               PARQUET                Indexes               0
+                         Created              12/15/2026 06:23:55    Observation Length    192
+                         Last Modified        12/15/2026 06:23:55    Deleted Observations  0
+                         Protection                                  Compressed            NO
+                         Data Set Type                               Sorted                YES
+                         Label
+                         Encoding             utf-8  Unicode (UTF-8)
+
+
+                                            Engine/Host Dependent Information
+
+Data Set Page Size  16384
+Max Obs per Page    85
+Filename            /tmp/work/r_e1e63e836c7d45908e4dca67881f5405/work/a4f2578e-b151-4e57-9359-4c9abdd62469/cleaning.parq
+                    uet
+Release Created     1.5.141
+Host Created        LINUX
+Inode Number        3704742
+Access Permission   rw-r--r--
+File Size (bytes)   13590
+
+
+                                      Alphabetic List of Variables and Attributes
+
+                      #    Variable         Type    Len    Format        Informat    Label
+
+                      4    Airport_Code     Char      3    $3.           $3.         Airport Code
+                      5    Airport_Name     Char     40    $40.          $40.        Airport Name
+                      1    Claim_Number     Num       8                  BEST32.     Claim Number
+                      7    Claim_Site       Char     15    $15.          $15.        Claim Site
+                      6    Claim_Type       Char     38    $38.          $38.        Claim Type
+                      9    Close_Amount     Num       8    DOLLAR12.2    BEST32.     Close Amount
+                     13    Date_Issues      Char     12                              Date Issues
+                      2    Date_Received    Num       8    DATE9.        DATE9.      Date Received
+                     10    Disposition      Char     23    $23.          $23.        Disposition
+                      3    Incident_Date    Num       8    DATE9.        DATE9.      Incident Date
+                      8    Item_Category    Char     11    $11.          $11.        Item Category
+                     12    State            Char      2    $2.           $2.         State
+                     11    StateName        Char     10    $10.          $10.        State Name
+
+
+                                                    Sort Information
+
+                                         Sortedby                Incident_Date
+                                         Validated               YES
+                                         Character Set           ASCII
+
+
+                                              Total Number of Date Issues                                              4
+
+                                                      Date Issues
+
+                                               Date_Issues     Frequency
+                                               -------------------------
+                                               Needs Review           3
+
+                                                 Frequency Missing = 13
+
+                                               Number of Claims per year                                               5
+
+                                                     Incident Date
+
+                                               Incident_Date    Frequency
+                                               --------------------------
+                                                        2003           1
+                                                        2004           1
+                                                        2005           1
+                                                        2006           1
+                                                        2007           1
+                                                        2008           1
+                                                        2009           1
+                                                        2010           1
+                                                        2011           1
+                                                        2013           1
+                                                        2015           2
+                                                        2017           1
+
+                                           Frequency of Claim Type per state                                           6
+
+                                                       Claim Type
+
+                                          Claim_Type                 Frequency
+                                          ------------------------------------
+                                          Property Damage                   4
+                                          Property Loss                     3
+                                          Passenger Property Loss           2
+                                          Unknown                           1
+
+                                           Frequency of Claim Site per state                                           7
+
+                                                       Claim Site
+
+                                              Claim_Site         Frequency
+                                              ----------------------------
+                                              Checked Baggage           5
+                                              Checkpoint                3
+                                              Other                     2
+
+                                           Frequency of Disposition per state                                          8
+
+                                                      Disposition
+
+                                              Disposition        Frequency
+                                              ----------------------------
+                                              Approve in Full           3
+                                              Settle                    3
+                                              Closed:Canceled           2
+                                              Deny                      2
+
+                                           Frequency of Disposition per state                                          9
+
+                                     Analysis Variable : Close_Amount Close Amount
+
+                                      Mean         Minimum         Maximum             Sum
+                              ------------------------------------------------------------
+                                       176              10             500            1581
+                              ------------------------------------------------------------
+
