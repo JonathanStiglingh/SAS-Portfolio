@@ -1,0 +1,15 @@
+{
+  "_captured_at": "2026-12-15T06:26:56.904882Z",
+  "_captured_run_id": "r_e1e63e836c7d45908e4dca67881f5405",
+  "status": "ok",
+  "exit_code": 1,
+  "log_contains": [
+    "NOTE: TSA.CLEAN data set was successfully created.",
+    "NOTE: 0 duplicate observations were deleted.",
+    "NOTE: PROCEDURE MEANS used (Total process time):"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ]
+}

@@ -1,0 +1,291 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* sample of the TSA claims CSV (the full file is not in the repo) */
+5          filename study temp;
+6          data _null_;
+7          	file study;
+8          	put 'Claim_Number,Date_Received,Incident_Date,Airport_Code,Airport_Name,Claim_Type,Claim_Site,Item_Category,Close_Amount,Disposition,StateName,State,County,City';
+9          	put '2002041800001,04-Jan-02,12-Dec-02,EWR,Newark International Airport,Property Damage,Checked Baggage,Audio/Video,25,Approve in Full,NEW JERSEY,NJ,Essex,Newark';
+10         	put '2003091900002,19-Mar-03,02-Feb-03,LAX,Los Angeles International Airport,Passenger Property Loss/Personal Injur,Checked Baggage,Clothing,50.5,Settle,CALIFORNIA,CA,Los Angeles,Los Angeles';
+11         	put '2004052000003,20-May-04,15-Apr-04,SFO,San Francisco International Airport,Property Damage,Checkpoint,Jewelry,,Deny,california,ca,San Mateo,San Francisco';
+12         	put '2005072100004,21-Jul-05,10-Jun-05,LAX,Los Angeles International Airport,-,Checked Baggage,Cameras,120,Closed: Canceled,CALIFORNIA,CA,Los Angeles,Los Angeles';
+13         	put '2006101100005,11-Oct-06,05-Sep-06,SAN,San Diego International Airport,Property Loss,Other,Computer,300,Approve in Full,CALIFORNIA,CA,San Diego,San Diego';
+14         	put '2007021200006,12-Feb-07,01-Jan-07,JFK,John F Kennedy International Airport,Property Damage,Checked Baggage,Clothing,15,Settle,NEW YORK,NY,Queens,Jamaica';
+15         	put '2008061300007,13-Jun-08,20-May-08,ORD,Chicago OHare International Airport,Passenger Property Loss/Personal Injur,Checkpoint,Medical,75,Deny,ILLINOIS,IL,Cook,Chicago';
+16         	put '2009081400008,14-Aug-09,30-Jul-09,LAX,Los Angeles International Airport,Property Damage,Checked Baggage,Luggage,210,Approve in Full,CALIFORNIA,CA,Los Angeles,Los Angeles';
+17         	put '2010111500009,15-Nov-10,01-Nov-10,SFO,San Francisco International Airport,Property Damage,Checked Baggage,Clothing,40,losed: Contractor Claim,CALIFORNIA,CA,San Mateo,San Francisco';
+18         	put '2011031600010,16-Mar-11,10-Mar-11,LAX,Los Angeles International Airport,Property Loss,Checkpoint,Jewelry,500,Settle,CALIFORNIA,CA,Los Angeles,Los Angeles';
+19         	put '2012051700011,17-May-12,01-Jan-13,SAN,San Diego International Airport,Property Damage,Other,Clothing,20,Deny,CALIFORNIA,CA,San Diego,San Diego';
+20         	put '2013071800012,18-Jul-13,12-Jun-13,ATL,Hartsfield-Jackson Atlanta International,Property Damage,Checked Baggage,Luggage,65,Approve in Full,GEORGIA,GA,Fulton,Atlanta';
+21         	put '2014091900013,19-Sep-14,,LAX,Los Angeles International Airport,Property Damage,Checked Baggage,Clothing,35,Settle,CALIFORNIA,CA,Los Angeles,Los Angeles';
+22         	put '2015112000014,20-Nov-15,05-Oct-15,SFO,San Francisco International Airport,Passenger Property Loss/Personal Injur,Checkpoint,Cameras,90,Approve in Full,CALIFORNIA,CA,San Mateo,San Francisco';
+23         	put '2016012100015,21-Jan-16,10-Dec-15,LAX,Los Angeles International Airport,Property Damage,Checked Baggage,Clothing,10,Deny,CALIFORNIA,CA,Los Angeles,Los Angeles';
+24         	put '2017032200016,22-Mar-17,15-Feb-17,SAN,San Diego International Airport,Property Loss,Other,Computer,260,Settle,CALIFORNIA,CA,San Diego,San Diego';
+25         run;
+NOTE: Writing to fileref study (/tmp/work/r_e1e63e836c7d45908e4dca67881f5405/work/a4f2578e-b151-4e57-9359-4c9abdd62469/jenner_temp_STUDY_078524a0fbf14d39a3c0af31ad5994db.tmp)
+
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+26
+27         /******************** FIRST STEP ********************/
+28
+29         /* Create library and filename */
+30
+31         libname tsa '.';
+NOTE: Libref TSA was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_e1e63e836c7d45908e4dca67881f5405
+32
+33
+34         /* Import the data */
+35         proc import datafile=study dbms=csv out=tsa.clean replace;
+36         	guessingrows=max;
+37         	getnames=Yes;
+38         run;
+16 rows created in TSA.CLEAN from study.
+NOTE: TSA.CLEAN data set was successfully created.
+NOTE: PROCEDURE IMPORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+39
+40         /* Preview the data*/
+41         proc print data=tsa.Clean (obs=20);
+42         run;
+
+NOTE: There were 16 observations read from the data set TSA.CLEAN.
+NOTE: PROCEDURE PRINT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+43         proc contents data=tsa.Clean varnum;
+44         run;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+45
+46
+47         /* Sort and remove duplicates */
+48         proc sort data=tsa.clean noduprecs;
+49         	by _all_;
+50         /* format the dates I did this here to help with the date calculations in the Data step*/
+51         	format Date_Received Incident_Date Date9.;
+52         run;
+NOTE: There were 16 observations read from the data set TSA.CLEAN.
+NOTE: 0 duplicate observations were deleted.
+NOTE: The data set TSA.CLEAN has 16 observations and 14 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+53
+54         /* Change missing and "-" values to Unknown */
+55         data cleaning;
+56         	set tsa.clean;
+57         	if Claim_Type in ("-" , " ", "") then Claim_Type = 'Unknown';
+58         		if Claim_Site in ("-" , " ", "") then Claim_Site = 'Unknown';
+59         			if Disposition in ("-" , " ", "") then Disposition = 'Unknown';
+60         /* Use only the first word */
+61         	Claim_Type=scan(Claim_Type,1,"/");
+62         /* Correct Type/Spelling errors */
+63         	if Disposition = "Closed: Canceled" then Disposition = "Closed:Canceled";
+64         		if Disposition = "losed: Contractor Claim" then Disposition = "Closed:Canceled";
+65         /* Change the Case of the text */
+66         	StateName=Propcase(StateName);
+67         	State=Propcase(State);
+68
+69         /* Create new coloumn to identify date issues */
+70         	IYear = Year(Incident_Date);
+71         	DYear = Year(Date_Received);
+72         	if Incident_Date =.  then Date_Issues="Needs Review";
+73         		if Date_Received =.  then Date_Issues="Needs Review";
+74         	if IYear <2002 or IYear >2017 then Date_Issues="Needs Review2";
+75         	if DYear <2002 or DYear >2017 then Date_Issues="Needs Review2";
+76         	IF Incident_Date > Date_Received then Date_Issues="Needs Review2";
+77
+78         /* Drop Unnecessary columns */
+79         	Drop IYear DYear County City;
+80
+81         /* Format currency to be dollar with 2 decimal	 */
+82         	format Close_Amount Dollar12.2;
+83
+84         /* Adding Labels */
+85         	Label 	Claim_Number = "Claim Number"
+86         			Date_Received = "Date Received"
+87         			Incident_Date = "Incident Date"
+88         			Airport_Code = "Airport Code"
+89         			Airport_Name = "Airport Name"
+90         			Claim_Type = "Claim Type"
+91         			Claim_Site = "Claim Site"
+92         			Item_Category = "Item Category"
+93         			Close_Amount = "Close Amount"
+94         			Disposition = "Disposition"
+95         			StateName = "State Name"
+96         			State = "State"
+97         			Date_Issues = "Date Issues";
+98
+99         run;
+NOTE: A missing value is less than every number, so comparisons were true for missing
+      values. To leave them out, write "not missing(x) and" before the comparison.
+      Each place is given by: (Number of times) at (Line):(Column).
+      1 at 74:11
+
+NOTE: There were 16 observations read from the data set TSA.CLEAN.
+NOTE: The data set WORK.CLEANING has 16 observations and 13 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+100
+101        proc sort data=cleaning;
+102        	by Incident_Date;
+103        run;
+NOTE: There were 16 observations read from the data set WORK.CLEANING.
+NOTE: The data set WORK.CLEANING has 16 observations and 13 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+104
+105        /* Good Practise to clear libname and filename */
+106        /* libname tsa clear; */
+107        /* filename study clear; */
+108
+109
+110
+111        /* Error checking */
+112
+113        /* Displays data set descriptor information variables and permanent labels */
+114        proc contents data=cleaning;
+115        run;
+NOTE: PROCEDURE CONTENTS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+116
+117        proc sort data=cleaning out=test;
+118        	by Date_Issues;
+119        run;
+NOTE: There were 16 observations read from the data set WORK.CLEANING.
+NOTE: The data set WORK.TEST has 16 observations and 13 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+120
+121
+122        /******************** SECOND STEP ********************/
+123
+124
+125
+126        proc sort data=cleaning out=test;
+127        	by Date_Issues;
+128        	where Date_Issues is missing;
+129        run;
+NOTE: There were 13 observations read from the data set WORK.CLEANING.
+      WHERE Date_Issues is null;
+NOTE: The data set WORK.TEST has 13 observations and 13 variables.
+NOTE: PROCEDURE SORT used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+130
+131
+132        %let outpath=.;
+133        ods pdf file="&outpath\ClaimsReport.pdf" style=Meadow bookmarkgen=Yes;
+WARNING: Style MEADOW not found; ODS PDF uses its default style instead.
+134        /* ods proclabel "" */
+135
+136        Title "Total Number of Date Issues";
+137        ods proclabel "Total Number of Date Issues";
+138        options nodate; /*removes the date*/
+139        ODS NOPROCTITLE;
+140
+141        proc freq data=cleaning;
+142        	table Date_Issues /nocum nopercent ;
+143        run;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+144
+145        Title "Number of Claims per year";
+146        ods proclabel "Number of Claims per year";
+147        proc freq data=test;
+148        	table Incident_Date /nocum nopercent plots=freqplot; /*this can also be done using the Proc SGPLOTS step*/
+149        	format Incident_Date year.;
+150        	where '01Jan2002'd <= Incident_Date <= '31Dec2017'd;
+151        run;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+152
+153        %Let State="California"; /*this is the macro to use to substitue the State value in the code below*/
+154
+155        Title "Frequency of Claim Type per state";
+156        ods proclabel "Frequency of Claim Type per state";
+157        proc freq data=test order=freq;
+158        	table Claim_Type /nocum nopercent;
+159        	where StateName=&State and '01Jan2002'd <= Incident_Date <= '31Dec2017'd;
+160        run;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+161
+162        Title "Frequency of Claim Site per state";
+163        ods proclabel "Frequency of Claim Site per state";
+164        proc freq data=test order=freq;
+165        	table Claim_Site /nocum nopercent;
+166        	where StateName=&State and '01Jan2002'd <= Incident_Date <= '31Dec2017'd;
+167        run;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+168
+169        Title "Frequency of Disposition per state";
+170        ods proclabel "Frequency of Disposition per state";
+171        proc freq data=test order=freq;
+172        	table Disposition /nocum nopercent;
+173        	where StateName=&State and '01Jan2002'd <= Incident_Date <= '31Dec2017'd;
+174        run;
+NOTE: PROCEDURE FREQ used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+175
+176        proc means data=test maxdec=0 mean min max sum;
+177        	var Close_Amount;
+178        	where StateName=&State and '01Jan2002'd <= Incident_Date <= '31Dec2017'd;
+179        run;
+NOTE: PROCEDURE MEANS used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+180
+181        ods pdf close;
+NOTE: ODS PDF: rendering images at 150 DPI.
+NOTE: ODS PDF: wrote report to /tmp/work/r_e1e63e836c7d45908e4dca67881f5405/.\ClaimsReport.pdf.
